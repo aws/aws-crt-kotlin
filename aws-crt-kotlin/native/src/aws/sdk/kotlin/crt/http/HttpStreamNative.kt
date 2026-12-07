@@ -9,7 +9,6 @@ import aws.sdk.kotlin.crt.CrtRuntimeException
 import aws.sdk.kotlin.crt.NativeHandle
 import aws.sdk.kotlin.crt.awsAssertOpSuccess
 import aws.sdk.kotlin.crt.util.asAwsByteCursor
-import aws.sdk.kotlin.crt.util.use
 import aws.sdk.kotlin.crt.util.withDereferenced
 import kotlinx.atomicfu.atomic
 import kotlinx.cinterop.*
@@ -69,19 +68,31 @@ internal class HttpStreamNative(
             }
 
             val req = WriteChunkRequest(cont, byteBuf, stream)
-            StableRef.create(req).use { stableRef ->
+            // A successful submit hands the ref and buffers to onWriteChunkComplete. Until then, and after a failed
+            // submit (CRT then never invokes on_complete), this function owns them.
+            val stableRef = StableRef.create(req)
+            fun release() {
+                stableRef.dispose()
+                cleanupWriteChunkCbData(req)
+            }
+
+            val submitResult = try {
                 val chunkOpts = cValue<aws_http1_chunk_options> {
                     chunk_data_size = chunkData.size.convert()
                     chunk_data = stream
                     on_complete = staticCFunction(::onWriteChunkComplete)
                     user_data = stableRef.asCPointer()
                 }
-                awsAssertOpSuccess(
-                    aws_http1_stream_write_chunk(ptr, chunkOpts),
-                ) {
-                    cleanupWriteChunkCbData(req)
-                    "aws_http1_stream_write_chunk()"
-                }
+                aws_http1_stream_write_chunk(ptr, chunkOpts)
+            } catch (t: Throwable) {
+                release()
+                throw t
+            }
+
+            if (submitResult != AWS_OP_SUCCESS) {
+                val errorCode = aws_last_error()
+                release()
+                throw CrtRuntimeException("aws_http1_stream_write_chunk()", ec = errorCode)
             }
         }
 
@@ -114,14 +125,14 @@ private fun onWriteChunkComplete(
     errCode: Int,
     userData: COpaquePointer?,
 ) {
-    if (stream == null) return
-    userData?.withDereferenced<WriteChunkRequest> { req ->
+    userData?.withDereferenced<WriteChunkRequest>(dispose = true) { req ->
         checkNotNull(req) { "Received null request in onWriteChunkComplete" }
+        // CRT has released its hold on the chunk data before invoking this callback
+        cleanupWriteChunkCbData(req)
         when {
             errCode != AWS_OP_SUCCESS -> req.cont.resumeWithException(HttpException(errCode))
             else -> req.cont.resume(Unit)
         }
-        cleanupWriteChunkCbData(req)
     }
 }
 
