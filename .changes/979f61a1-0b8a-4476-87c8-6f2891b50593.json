@@ -1,0 +1,6 @@
+{
+    "id": "979f61a1-0b8a-4476-87c8-6f2891b50593",
+    "type": "misc",
+    "description": "⚠ **IMPORTANT**: Publish only the reduced-size JVM JARs. The default JAR for each artifact is now the reduced JAR, and the `optimized` classifier is no longer published. Remove the `optimized` classifier from any dependencies that use it.",
+    "requiresMinorVersionBump": true
+}
