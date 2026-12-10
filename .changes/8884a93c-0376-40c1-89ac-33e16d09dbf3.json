@@ -1,5 +1,0 @@
-{
-    "id": "8884a93c-0376-40c1-89ac-33e16d09dbf3",
-    "type": "bugfix",
-    "description": "Fix a native use-after-free crash in `HttpStream.writeChunk`, caused by disposing the chunk callback's user data before CRT finished writing the chunk"
-}

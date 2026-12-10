@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.13.3] - 12/10/2026
+
+### Fixes
+* Fix a native use-after-free crash in `HttpStream.writeChunk`, caused by disposing the chunk callback's user data before CRT finished writing the chunk
+
 ## [0.13.2] - 12/08/2026
 
 ## [0.13.1] - 11/04/2026
