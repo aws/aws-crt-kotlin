@@ -67,4 +67,4 @@ val lintPaths = listOf(
 )
 
 configureLinting(lintPaths)
-configureJarReduction("aws/sdk/kotlin/crt")
+configureJarReduction()
