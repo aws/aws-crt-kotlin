@@ -1,5 +1,10 @@
 # Changelog
 
+## [0.14.0] - 12/14/2026
+
+### Miscellaneous
+* ⚠ **IMPORTANT**: Publish only the reduced-size JVM JARs. The default JAR for each artifact is now the reduced JAR, and the `optimized` classifier is no longer published. Remove the `optimized` classifier from any dependencies that use it.
+
 ## [0.13.3] - 12/10/2026
 
 ### Fixes
