@@ -66,8 +66,9 @@ jobs:
           name: test-reports-jvm-${{ matrix.java-version }}
           path: '**/build/reports'
 
-  # macOS ARM images build and test for targets: jvm, macosArm64, iosSimulatorArm64, watchosSimulatorArm65, tvosSimulatorArm64
-  # macos x64 images build and test for targets: jvm, macosX64, iosX64, tvosX64, watchosX64
+  # All macOS images build targets: jvm, macosArm64, iosArm64, iosSimulatorArm64, iosX64
+  # macOS ARM images test targets: jvm, macosArm64, iosSimulatorArm64
+  # macOS x64 images test targets: jvm, iosX64 (macosX64 was removed in Kotlin 2.5)
   macos:
     name: macos (${{ matrix.os }})
     strategy:

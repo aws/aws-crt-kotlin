@@ -1,0 +1,6 @@
+{
+    "id": "7bc5e79c-0c9c-4456-b195-576e242aae7c",
+    "type": "misc",
+    "description": "⚠ **IMPORTANT**: Remove the `macosX64` Kotlin/Native target, which Kotlin 2.5 no longer supports. Consumers targeting `macosX64` must remove that target.",
+    "requiresMinorVersionBump": true
+}
