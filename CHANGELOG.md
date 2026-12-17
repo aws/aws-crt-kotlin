@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.15.0] - 12/17/2026
+
+### Miscellaneous
+* ⚠ **IMPORTANT**: Upgrade to Kotlin 2.5.0
+* ⚠ **IMPORTANT**: Remove the `macosX64` Kotlin/Native target, which Kotlin 2.5 no longer supports. Consumers targeting `macosX64` must remove that target.
+
 ## [0.14.0] - 12/14/2026
 
 ### Miscellaneous
